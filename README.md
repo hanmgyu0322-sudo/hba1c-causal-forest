@@ -9,7 +9,7 @@ Input_data/               put diabetic_data.csv and IDS_mapping.csv here (not in
 Codebook_for_inputdata/   codebook_variables.csv         variable definitions and recoding rules
                           codebook_sample_selection.csv  sample selection steps and counts
                           codebook_id_codes.csv          admission/discharge ID codes -> analysis categories
-Code/                     00_run_all.R and analysis scripts 01-09
+Code/                     00_run_all.R, analysis scripts 01-09, plos_style.R (table/figure formatting)
 ```
 
 Results are not stored in this repository. Running `00_run_all.R` creates an `Output/` folder and writes all intermediate files (.rds), tables, figures and `sessionInfo.txt` there.
@@ -33,20 +33,22 @@ To re-run a single step, set the working directory to `Output/` and `source("../
 | Script | Input | Output | In the manuscript |
 |---|---|---|---|
 | 01_data_inspection.R | Input_data/diabetic_data.csv | (console only) | - |
-| 02_analysis_sample.R | Input_data/diabetic_data.csv | analysis_sample.rds, exclusion_flow.csv | 2.2 Study population |
-| 03_variable_coding.R | analysis_sample.rds | analysis_coded.rds | 2.3 Variables (rules in Codebook_for_inputdata/) |
+| 02_analysis_sample.R | Input_data/diabetic_data.csv | analysis_sample.rds, exclusion_flow.csv | Methods: Study population |
+| 03_variable_coding.R | analysis_sample.rds | analysis_coded.rds | Methods: Variables (rules in Codebook_for_inputdata/) |
 | 04_table1.R | analysis_coded.rds | Table1.docx/.csv | Table 1 |
-| 05_main_analysis.R | analysis_coded.rds | main_results.rds, FigureS1_propensity.png | Figure S1 (results used by 06-08) |
-| 06_strack_and_final_outputs.R | analysis_coded.rds, main_results.rds | Table2-4 (.docx), Table2.csv, Table4.csv, Figure1_importance.png, Figure2_forest.png | Tables 2-4, Figures 1-2 |
-| 07_sensitivity.R | analysis_coded.rds, main_results.rds | Table5.docx/.csv, FigureS2_seeds.png/.csv | Table 5, Figure S2 |
-| 08_cutoff_and_heterogeneity.R | analysis_coded.rds, main_results.rds | Figure3_cutoff_curves.png, TableS1_cutoffs.docx/.csv, TableS2_heterogeneity_checks.docx/.csv, FigureS3_noise_importance.png | Figure 3, Tables S1-S2, Figure S3 |
-| 09_evalue_and_semisynthetic.R | analysis_coded.rds | TableS3_evalue.docx/.csv, TableS4_semisynthetic.docx/.csv, FigureS4_semisynthetic.png, semisynthetic_runs.csv | Tables S3-S4, Figure S4 |
+| 05_main_analysis.R | analysis_coded.rds | main_results.rds, S1_Fig.tif/.png | S1 Fig (results used by 06-08) |
+| 06_strack_and_final_outputs.R | analysis_coded.rds, main_results.rds | Table2-4 (.docx), Table2.csv, Table4.csv, Fig1.tif/.png, Fig2.tif/.png | Tables 2-4, Figs 1-2 |
+| 07_sensitivity.R | analysis_coded.rds, main_results.rds | Table5.docx/.csv, S2_Fig.tif/.png, FigureS2_seeds.csv | Table 5, S2 Fig |
+| 08_cutoff_and_heterogeneity.R | analysis_coded.rds, main_results.rds | Fig3.tif/.png, S1_Table.docx, TableS1_cutoffs.csv, S2_Table.docx, TableS2_heterogeneity_checks.csv, S3_Fig.tif/.png | Fig 3, S1-S2 Tables, S3 Fig |
+| 09_evalue_and_semisynthetic.R | analysis_coded.rds | S3_Table.docx, TableS3_evalue.csv, S4_Table.docx, TableS4_semisynthetic.csv, S4_Fig.tif/.png, semisynthetic_runs.csv | S3-S4 Tables, S4 Fig |
+
+`plos_style.R` is sourced by scripts 04-09. It formats the Word tables and saves each figure as a TIFF file for PLOS ONE (300 dpi, no title or caption inside the file) and a PNG file for viewing. CSV files keep the raw text.
 
 Order of intermediate files: `analysis_sample.rds` (02) -> `analysis_coded.rds` (03) -> `main_results.rds` (05).
 
 ## Random seeds
 
-- Discovery/validation split and the main Causal Forests: `set.seed(2026)` and `seed = 2026` (05, 08).
+- Discovery-validation split and the main Causal Forests: `set.seed(2026)` and `seed = 2026` (05, 08).
 - Repeated splits in the sensitivity analysis: seeds 1-10 (07, S2).
 - Random noise variables: `set.seed(2026)` (08, B3).
 - Semi-synthetic analysis: `set.seed(1000 * scenario + replicate)` for each outcome draw and split (09).
