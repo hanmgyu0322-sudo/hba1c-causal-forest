@@ -7,6 +7,7 @@
 library(ggplot2)
 library(flextable)
 
+source("../Code/plos_style.R", local = TRUE)   # PLOS ONE table/figure formatting
 df  <- readRDS("analysis_coded.rds")
 res <- readRDS("main_results.rds")
 
@@ -15,6 +16,8 @@ fmt_or <- function(or, lo, hi) sprintf("%.2f (%.2f, %.2f)", or, lo, hi)
 n_fmt  <- function(x) format(x, big.mark = ",", trim = TRUE)
 
 make_ft <- function(tab, caption, footnote, widths) {
+  tab <- plos_df(tab); caption <- plos_text(caption)
+  footnote <- plos_text(footnote)
   ft <- flextable(tab)
   ft <- bold(ft, part = "header")
   ft <- align(ft, j = 2:ncol(tab), align = "center", part = "all")
@@ -216,8 +219,7 @@ p_vi <- ggplot(vi, aes(x = importance, y = label)) +
   theme_minimal(base_size = 11) +
   theme(plot.caption = element_text(hjust = 0),
         plot.caption.position = "plot")
-ggsave("Figure1_importance.png", p_vi, width = 6.5, height = 4.8,
-       dpi = 300, bg = "white")
+save_fig(p_vi, "Fig1", width = 6.5, height = 4.5)
 
 # 5. Figure 2: subgroup forest plot (validation set)
 fp <- sg[!is.na(sg$or), ]
@@ -245,5 +247,4 @@ p_fp <- ggplot(fp, aes(x = or, y = row, colour = variable)) +
   theme_minimal(base_size = 10) +
   theme(legend.position = "none", plot.caption = element_text(hjust = 0),
         strip.text.y = element_text(angle = 0, hjust = 0))
-ggsave("Figure2_forest.png", p_fp, width = 8,
-       height = 1.4 + 0.28 * nrow(fp), dpi = 300, bg = "white")
+save_fig(p_fp, "Fig2", width = 7.5, height = 0.8 + 0.28 * nrow(fp))

@@ -14,6 +14,7 @@ library(grf)
 library(ggplot2)
 library(flextable)
 
+source("../Code/plos_style.R", local = TRUE)   # PLOS ONE table/figure formatting
 df <- readRDS("analysis_coded.rds")
 
 # Settings for Part B (runtime grows with n_rep x scenarios x n_trees)
@@ -31,6 +32,8 @@ cov_f <- paste(cov_vars, collapse = " + ")
 fmt_p <- function(p) ifelse(p < 0.001, "<0.001", sprintf("%.3f", p))
 
 make_ft <- function(tab, caption, footnote, widths) {
+  tab <- plos_df(tab); caption <- plos_text(caption)
+  footnote <- plos_text(footnote)
   ft <- flextable(tab)
   ft <- bold(ft, part = "header")
   ft <- add_footer_lines(ft, footnote)
@@ -101,7 +104,7 @@ save_as_docx(make_ft(
         "ORs were treated as risk ratios because 30-day readmission was",
         "below 15% (VanderWeele & Ding, 2017). E-value of 1 for the CI",
         "means the interval already includes 1."),
-  c(2.3, 0.7, 0.9, 1.5, 0.8, 0.8)), path = "TableS3_evalue.docx")
+  c(2.3, 0.7, 0.9, 1.5, 0.8, 0.8)), path = "S3_Table.docx")
 
 # =============================================================
 # PART B. Semi-synthetic positive control
@@ -127,8 +130,8 @@ scen <- data.frame(
   size     = c(0, 1, 2, 3, 2, 4))          # %p
 scen$label <- ifelse(scen$scenario == "Null", "Null (no heterogeneity)",
               ifelse(scen$scenario == "Linear",
-                     paste0("Linear in medications, ", scen$size, "%p per SD"),
-                     paste0("Subgroup (lab tests > median), ", scen$size, "%p")))
+                     paste0("Linear in medications, ", scen$size, " pp per SD"),
+                     paste0("Subgroup (laboratory tests > median), ", scen$size, " pp")))
 tau_of <- function(type, size) {
   if (type == "Null") return(rep(0, nrow(df)))
   if (type == "Linear") return(size / 100 * z_med)
@@ -202,7 +205,7 @@ tab_s <- do.call(rbind, lapply(split(runs, factor(runs$label,
     Median_RATE = sprintf("%.2f", 100 * median(d$rate)))))
 names(tab_s) <- c("Scenario (true heterogeneity)",
                   "Calibration test P < 0.05", "RATE P < 0.05",
-                  "Interaction test P < 0.05", "True modifier in top 3",
+                  "Interaction test P < 0.05", "Target variable in top 3",
                   "Median RATE (%p)")
 write.csv(tab_s, "TableS4_semisynthetic.csv", row.names = FALSE)
 print(tab_s, row.names = FALSE)
@@ -218,18 +221,18 @@ save_as_docx(make_ft(
          "(differential, one-sided) and variable importance: discovery set; ",
          "RATE and the logistic interaction test for the true modifier: ",
          "validation set. Null: medications used for the interaction test."),
-  c(2.4, 1.0, 0.9, 1.0, 1.0, 0.8)), path = "TableS4_semisynthetic.docx")
+  c(2.4, 1.0, 0.9, 1.0, 1.0, 0.8)), path = "S4_Table.docx")
 
 # Figure S4: detection rates by scenario
 long <- rbind(
   data.frame(label = runs$label, metric = "Calibration test", hit = runs$calib_p < 0.05),
   data.frame(label = runs$label, metric = "RATE", hit = runs$rate_p < 0.05),
   data.frame(label = runs$label, metric = "Interaction test", hit = runs$p_int < 0.05),
-  data.frame(label = runs$label, metric = "True modifier in top 3", hit = runs$true_rank <= 3))
+  data.frame(label = runs$label, metric = "Target variable in top 3", hit = runs$true_rank <= 3))
 agg <- aggregate(hit ~ label + metric, data = long, FUN = mean)
 agg$metric <- factor(agg$metric, levels = c("Calibration test", "RATE",
                                             "Interaction test",
-                                            "True modifier in top 3"))
+                                            "Target variable in top 3"))
 agg$label <- factor(agg$label, levels = rev(scen$label))
 p4 <- ggplot(agg, aes(x = 100 * hit, y = label, fill = metric)) +
   geom_col(position = position_dodge(width = 0.8), width = 0.75) +
@@ -243,5 +246,4 @@ p4 <- ggplot(agg, aes(x = 100 * hit, y = label, fill = metric)) +
   theme_minimal(base_size = 10) +
   theme(legend.position = "top", plot.caption = element_text(hjust = 0),
         plot.caption.position = "plot")
-ggsave("FigureS4_semisynthetic.png", p4, width = 7, height = 5, dpi = 300,
-       bg = "white")
+save_fig(p4, "S4_Fig", width = 7, height = 4.8)

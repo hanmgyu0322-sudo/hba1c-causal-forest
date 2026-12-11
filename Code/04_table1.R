@@ -6,6 +6,7 @@
 # install.packages("flextable")   # run once
 library(flextable)
 
+source("../Code/plos_style.R", local = TRUE)   # PLOS ONE table/figure formatting
 df <- readRDS("analysis_coded.rds")
 g1 <- df$a1c_measured == "Measured"
 g0 <- df$a1c_measured == "Not measured"
@@ -133,11 +134,11 @@ footnote <- paste(
   "not measured groups; SMD > 0.10 indicates a meaningful imbalance.")
 
 header_rows <- which(tab[[2]] == "" & tab[[5]] == "")
-ft <- flextable(tab)
+ft <- flextable(plos_df(tab))
 ft <- bold(ft, i = header_rows, j = 1)
 ft <- bold(ft, part = "header")
 ft <- align(ft, j = 2:5, align = "center", part = "all")
-ft <- add_footer_lines(ft, footnote)
+ft <- add_footer_lines(ft, plos_text(footnote))
 ft <- fontsize(ft, size = 8, part = "all")
 ft <- set_caption(ft, paste("Table 1. Characteristics of patients with",
                             "diabetes by HbA1c measurement during",

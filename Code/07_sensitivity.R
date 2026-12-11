@@ -12,6 +12,7 @@ library(grf)
 library(ggplot2)
 library(flextable)
 
+source("../Code/plos_style.R", local = TRUE)   # PLOS ONE table/figure formatting
 df  <- readRDS("analysis_coded.rds")
 res <- readRDS("main_results.rds")
 
@@ -115,7 +116,7 @@ var_labels <- c(
   adm_type = "Admission type", adm_source = "Admission source",
   specialty = "Physician specialty", discharge = "Discharge disposition",
   diag1_group = "Primary diagnosis", glu_cat = "Serum glucose test",
-  time_in_hospital = "Length of stay", num_lab_procedures = "Lab tests",
+  time_in_hospital = "Length of stay", num_lab_procedures = "Laboratory tests",
   num_procedures = "Procedures", num_medications = "Medications",
   number_diagnoses = "Number of diagnoses",
   number_outpatient = "Prior outpatient visits",
@@ -165,8 +166,7 @@ p_s2 <- ggplot(fig, aes(x = factor(seed), y = 100 * est)) +
   theme_minimal(base_size = 10) +
   theme(plot.caption = element_text(hjust = 0),
         plot.caption.position = "plot")
-ggsave("FigureS2_seeds.png", p_s2, width = 6.5, height = 6.5,
-       dpi = 300, bg = "white")
+save_fig(p_s2, "S2_Fig", width = 6.5, height = 6)
 
 # S3. Covariate set for the pre-specified HbA1c x primary diagnosis test
 # In-hospital process variables (tests, procedures, medications, length of
@@ -234,10 +234,10 @@ foot5 <- paste0(
   "diagnosis-specific odds ratios are shown in Table 4. S4: Holm ",
   "adjustment of the four interaction tests in the validation set.")
 
-ft5 <- flextable(tab5)
+ft5 <- flextable(plos_df(tab5))
 ft5 <- bold(ft5, part = "header")
 ft5 <- bold(ft5, i = sec_rows, j = 1)
-ft5 <- add_footer_lines(ft5, foot5)
+ft5 <- add_footer_lines(ft5, plos_text(foot5))
 ft5 <- fontsize(ft5, size = 8, part = "all")
 ft5 <- set_caption(ft5, "Table 5. Sensitivity analyses")
 ft5 <- width(ft5, j = 1, width = 1.6)

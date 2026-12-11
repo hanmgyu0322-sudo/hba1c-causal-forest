@@ -8,6 +8,7 @@
 library(grf)
 library(ggplot2)
 
+source("../Code/plos_style.R", local = TRUE)   # PLOS ONE table/figure formatting
 set.seed(2026)
 df <- readRDS("analysis_coded.rds")
 
@@ -35,7 +36,7 @@ var_labels <- c(
   adm_type = "Admission type", adm_source = "Admission source",
   specialty = "Physician specialty", discharge = "Discharge disposition",
   diag1_group = "Primary diagnosis", glu_cat = "Serum glucose test",
-  time_in_hospital = "Length of stay", num_lab_procedures = "Lab tests",
+  time_in_hospital = "Length of stay", num_lab_procedures = "Laboratory tests",
   num_procedures = "Procedures", num_medications = "Medications",
   number_diagnoses = "Number of diagnoses",
   number_outpatient = "Prior outpatient visits",
@@ -61,8 +62,7 @@ p_ps <- ggplot(df, aes(x = ps, fill = a1c_measured)) +
        caption = paste0("N = ", format(nrow(df), big.mark = ","),
                         ". Logistic regression on all covariates.")) +
   theme_minimal(base_size = 11) + theme(legend.position = "top")
-ggsave("FigureS1_propensity.png", p_ps, width = 6.5, height = 4,
-       dpi = 300, bg = "white")
+save_fig(p_ps, "S1_Fig", width = 6.5, height = 4)
 
 # 2. Random split: discovery (50%) / validation (50%)
 idx  <- sample(seq_len(nrow(df)), size = floor(nrow(df) / 2))
@@ -109,9 +109,9 @@ print(ate_val); print(rate)
 make_sg <- function(x) {
   if (is.factor(x)) return(droplevels(x))
   m <- median(x)
-  if (m == 0) factor(ifelse(x >= 1, ">=1", "0"), levels = c("0", ">=1"))
-  else factor(ifelse(x <= m, paste0("<=", m), paste0(">", m)),
-              levels = c(paste0("<=", m), paste0(">", m)))
+  if (m == 0) factor(ifelse(x >= 1, "\u22651", "0"), levels = c("0", "\u22651"))
+  else factor(ifelse(x <= m, paste0("\u2264", m), paste0(">", m)),
+              levels = c(paste0("\u2264", m), paste0(">", m)))
 }
 
 dv <- df[val, ]

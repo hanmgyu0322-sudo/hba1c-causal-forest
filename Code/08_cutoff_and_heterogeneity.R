@@ -17,6 +17,7 @@ library(flextable)
 library(splines)
 library(rpart)
 
+source("../Code/plos_style.R", local = TRUE)   # PLOS ONE table/figure formatting
 df  <- readRDS("analysis_coded.rds")
 res <- readRDS("main_results.rds")
 n_trees <- 2000
@@ -34,13 +35,13 @@ labels <- c(
   adm_type = "Admission type", adm_source = "Admission source",
   specialty = "Physician specialty", discharge = "Discharge disposition",
   diag1_group = "Primary diagnosis", glu_cat = "Serum glucose test",
-  time_in_hospital = "Length of stay", num_lab_procedures = "Lab tests",
+  time_in_hospital = "Length of stay", num_lab_procedures = "Laboratory tests",
   num_procedures = "Procedures", num_medications = "Medications",
   number_diagnoses = "Number of diagnoses",
   number_outpatient = "Prior outpatient visits",
   number_emergency = "Prior emergency visits",
   number_inpatient = "Prior inpatient admissions",
-  noise_cont = "NOISE: random 1-100", noise_bin = "NOISE: random 0/1")
+  noise_cont = "Random noise (1\u2013100)", noise_bin = "Random noise (0/1)")
 
 make_mm <- function(data, vars) {
   m <- model.matrix(as.formula(paste("~", paste(vars, collapse = " + "))),
@@ -72,7 +73,7 @@ dv <- df[val, ];  dv$W <- W[val];  dv$Y <- Y[val]
 dv$dr  <- get_scores(cf_val)
 dv$tau <- predict(cf_disc, mm$X[val, ])$predictions
 
-check_vars <- c(num_lab_procedures = "Lab tests",
+check_vars <- c(num_lab_procedures = "Laboratory tests",
                 num_medications = "Medications")
 
 # =============================================================
@@ -246,12 +247,12 @@ cut_lines <- rbind(
   data.frame(variable = unname(check_vars[!is.na(dd_cut)]),
              x = dd_cut[!is.na(dd_cut)], cutoff = "Data-driven"),
   data.frame(variable = "Medications", x = 10,
-             cutoff = "Literature (>= 10)"))
+             cutoff = "Literature (\u2265 10)"))
 cut_lines <- rbind(transform(cut_lines, panel = "A. Adjusted odds ratio"),
-                   transform(cut_lines, panel = "B. Risk difference (%p)"))
+                   transform(cut_lines, panel = "B. Risk difference (pp)"))
 
 curves$panel <- "A. Adjusted odds ratio"; curves$ref <- 1
-bins$panel   <- "B. Risk difference (%p)"; bins$ref  <- 0
+bins$panel   <- "B. Risk difference (pp)"; bins$ref  <- 0
 
 p3 <- ggplot() +
   geom_hline(data = rbind(curves[1, c("panel", "ref")],
@@ -284,8 +285,7 @@ p3 <- ggplot() +
   theme(legend.position = "top", legend.box = "vertical",
         plot.caption = element_text(hjust = 0),
         plot.caption.position = "plot")
-ggsave("Figure3_cutoff_curves.png", p3, width = 8, height = 7,
-       dpi = 300, bg = "white")
+save_fig(p3, "Fig3", width = 7.5, height = 6.5)
 
 # =============================================================
 # PART B. Why the subgroup results are weak (feedback 3)
@@ -362,8 +362,7 @@ p_n <- ggplot(vi_df, aes(x = importance, y = label, fill = type)) +
   theme_minimal(base_size = 10) +
   theme(legend.position = "top", plot.caption = element_text(hjust = 0),
         plot.caption.position = "plot")
-ggsave("FigureS3_noise_importance.png", p_n, width = 6.5, height = 5,
-       dpi = 300, bg = "white")
+save_fig(p_n, "S3_Fig", width = 6.5, height = 4.8)
 
 # B4. Remove variables that may reflect care after the HbA1c result
 vars_x <- setdiff(cov_vars, names(check_vars))
@@ -413,6 +412,8 @@ print(tab_b, row.names = FALSE)
 
 # Word tables
 make_ft <- function(tab, caption, footnote, widths) {
+  tab <- plos_df(tab); caption <- plos_text(caption)
+  footnote <- plos_text(footnote)
   ft <- flextable(tab)
   ft <- bold(ft, part = "header")
   ft <- add_footer_lines(ft, footnote)
@@ -438,7 +439,7 @@ save_as_docx(make_ft(
          "(Masnoon et al., 2017); no accepted cutoff exists for lab tests. ",
          "Risk-difference row: best linear projection of the Causal Forest ",
          "effect on the variable."),
-  c(0.9, 1.7, 1.9, 2.2, 0.7)), path = "TableS1_cutoffs.docx")
+  c(0.9, 1.7, 1.9, 2.2, 0.7)), path = "S1_Table.docx")
 
 save_as_docx(make_ft(
   tab_b, "Table S2. Additional checks on the weak data-driven heterogeneity",
@@ -447,4 +448,4 @@ save_as_docx(make_ft(
          "Effects are risk differences in percentage points (%p). ",
          "B3 adds two random variables to the discovery-set forest. ",
          "B4 refits the main analysis without lab tests and medications."),
-  c(2.3, 2.0, 3.1)), path = "TableS2_heterogeneity_checks.docx")
+  c(2.3, 2.0, 3.1)), path = "S2_Table.docx")
