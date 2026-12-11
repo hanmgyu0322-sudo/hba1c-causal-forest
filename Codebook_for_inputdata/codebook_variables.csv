@@ -1,0 +1,31 @@
+﻿analysis_variable,source_variable,role,type,coding_rule,used_in
+readmit30,readmitted,Outcome,Binary (0/1),1 = '<30' (readmitted within 30 days); 0 = '>30' or 'NO',All analyses
+a1c_measured,A1Cresult,Treatment (exposure),Factor: Measured / Not measured,"Measured = 'Norm', '>7' or '>8' (any recorded result); Not measured = 'None'. 'None' means the test was not done and is not treated as missing",All analyses (W = 1 if Measured)
+a1c_cat,A1Cresult,Not used in reported analyses,Factor,'None' = Not measured; 'Norm' = Normal (<7%); '>7' = 7-8%; '>8' = >8%,Coded for reference only
+age_group,age,Covariate,Factor (4 levels),"[0-10) to [30-40) = <40; [40-50), [50-60) = 40-59; [60-70), [70-80) = 60-79; [80-90), [90-100) = >=80",Table 1; all models
+sex,gender,Covariate,Factor: Female / Male,"Female, Male kept; 'Unknown/Invalid' excluded from the sample (selection step 3)",Table 1; all models
+race_group,race,Covariate,Factor (4 levels),"Caucasian; AfricanAmerican = African American; Asian, Hispanic, Other = Other; missing ('?') = Unknown (kept as a category)",Table 1; all models
+adm_type,admission_type_id,Covariate,Factor (4 levels),1 = Emergency; 2 = Urgent; 3 = Elective; 4-8 = Other/Unknown (see codebook_id_codes.csv),Table 1; all models
+adm_source,admission_source_id,Covariate,Factor (4 levels),"7 = Emergency room; 1, 2, 3 = Referral; 4, 5, 6, 10, 18, 22, 25, 26 = Transfer; all other codes = Other/Unknown",Table 1; all models
+discharge,discharge_disposition_id,Covariate,Factor (4 levels),"1 = Home; 6 = Home with home health service; 2, 3, 4, 5, 15, 16, 17, 22, 23, 24, 27, 28, 29, 30 = Transferred to another facility; other remaining codes = Other/Unknown. Codes 11, 13, 14, 19, 20, 21 (death or hospice) excluded from the sample",Table 1; all models
+specialty,medical_specialty,Covariate,Factor (7 levels),InternalMedicine = Internal medicine; Family/GeneralPractice = Family/general practice; Emergency/Trauma = Emergency/trauma; Cardiology; names starting with 'Surgery' or containing 'Surgeon' = Surgery; other specialties = Other; missing ('?') = Missing (kept as a category),Table 1; all models
+diag1_group,diag_1,Covariate; pre-specified subgroup variable,Factor (9 levels),"ICD-9 groups as in Strack et al. (2014): Circulatory 390-459, 785; Respiratory 460-519, 786; Digestive 520-579, 787; Diabetes 250.xx; Injury 800-999; Musculoskeletal 710-739; Genitourinary 580-629, 788; Neoplasms 140-239; Other = all other codes, V/E codes and missing (n = 10)",Table 1; all models; Tables 3-5
+glu_cat,max_glu_serum,Covariate,Factor (4 levels),'None' = Not measured; 'Norm' = Normal; '>200' = >200 mg/dL; '>300' = >300 mg/dL,Table 1; all models
+time_in_hospital,time_in_hospital,Covariate,"Integer (days, 1-14)",Used as recorded,Table 1; all models
+num_lab_procedures,num_lab_procedures,Covariate; data-driven subgroup variable,Integer,Used as recorded; median split (validation set) in Table 3; other cutoffs in Table S1,"Table 1; all models; Tables 3, S1"
+num_procedures,num_procedures,Covariate,Integer,Used as recorded,Table 1; all models
+num_medications,num_medications,Covariate; data-driven subgroup variable,Integer,Used as recorded; median split (validation set) in Table 3; other cutoffs in Table S1,"Table 1; all models; Tables 3, S1"
+number_diagnoses,number_diagnoses,Covariate,Integer,Used as recorded,Table 1; all models
+number_outpatient,number_outpatient,Covariate,Integer,"Outpatient visits in the year before the encounter, used as recorded",All models
+number_emergency,number_emergency,Covariate,Integer,"Emergency visits in the year before the encounter, used as recorded",All models
+number_inpatient,number_inpatient,Covariate,Integer,"Inpatient admissions in the year before the encounter, used as recorded",All models
+prior_outpatient,number_outpatient,Description only,Factor: No / Yes,Yes = 1 or more visits,Table 1
+prior_emergency,number_emergency,Description only,Factor: No / Yes,Yes = 1 or more visits,Table 1
+prior_inpatient,number_inpatient,Description only,Factor: No / Yes,Yes = 1 or more admissions,Table 1
+diabetes_med,diabetesMed,Description only (post-treatment),Factor: No / Yes,As recorded. Not adjusted for: may be decided after the HbA1c result,Table 1
+insulin_use,insulin,Description only (post-treatment),Factor: No / Yes,"'No' = No; 'Steady', 'Up', 'Down' = Yes. Not adjusted for",Table 1
+med_change,change,Description only (post-treatment),Factor: No / Yes,'Ch' = Yes; 'No' = No. Not adjusted for,Table 1
+(not used),"encounter_id, patient_nbr",Sample selection only,ID,Used to keep the first encounter per patient (smallest encounter_id),02_analysis_sample.R
+(not used),weight,Excluded,-,96.9% missing in the raw data (96.0% in the analysis sample),-
+(not used),"payer_code, diag_2, diag_3",Excluded,-,Not related to the research question,-
+(not used),23 individual diabetes medication variables (metformin ... metformin-pioglitazone; insulin used only for insulin_use),Excluded,-,"Post-treatment; summarized by diabetes_med, insulin_use, med_change",-

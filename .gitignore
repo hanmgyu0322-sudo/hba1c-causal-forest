@@ -1,0 +1,10 @@
+# Raw data (download from UCI; see README)
+Input_data/*.csv
+# Results are created by 00_run_all.R
+Output/
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+.DS_Store

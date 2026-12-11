@@ -1,0 +1,6 @@
+﻿step,rule,reason,n_remaining,n_excluded
+0,All encounters in diabetic_data.csv,-,"101,766",-
+1,Keep the first encounter per patient (smallest encounter_id),Repeated encounters of the same patient are not independent,"71,518","30,248"
+2,"Exclude discharge to death (11, 19, 20, 21) or hospice (13, 14)",Readmission is not possible,"69,973","1,545"
+3,Exclude gender 'Unknown/Invalid',Unusable value,"69,970",3
+-,"Discovery / validation split (50:50, set.seed(2026))",Separate data for finding and testing subgroups,"34,985 / 34,985",-
